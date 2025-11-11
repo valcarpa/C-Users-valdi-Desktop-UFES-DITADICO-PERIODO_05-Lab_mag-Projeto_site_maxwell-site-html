@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>As 4 Leis de Maxwell — explicadas por uma antena Wi‑Fi</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --bg2: #ffffff;
+      --text: #0a0a0a;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent1: #0ea5e9;
+      --accent2: #8b5cf6;
+      --chip: #f4f4f5;
+      --code-bg: #0b0b0b;
+      --code-fg: #e5e7eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0a0a;
+        --bg2: #0f0f12;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #1f2937;
+        --chip: #18181b;
+        --code-bg: #0b0b0b;
+        --code-fg: #e5e7eb;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(180deg, var(--bg), var(--bg2)); color: var(--text);
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px; }
+    header h1 { font-size: clamp(28px, 4vw, 48px); line-height: 1.1; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .gradient { background: linear-gradient(90deg, var(--accent1), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    header p { color: var(--muted); margin: 12px 0 0 0; max-width: 780px; }
+
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 768px) { .grid.cols-2 { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) { .grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } }
+
+    .card { border: 1px solid var(--border); background: color-mix(in oklab, var(--bg2), white 2%);
+            border-radius: 16px; padding: 20px; box-shadow: 0 1px 0 rgba(0,0,0,.02); }
+    .card h3 { margin: 0 0 8px 0; font-size: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .chips { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+    .chip { background: var(--chip); border-radius: 10px; padding: 8px; }
+    .chip .k { font-size: 11px; color: var(--muted); }
+    .chip .v { font-weight: 600; font-size: 14px; }
+
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            background: var(--code-bg); color: var(--code-fg); padding: 3px 6px; border-radius: 6px; font-size: 13px; white-space: pre-wrap; }
+
+    .list { padding-left: 18px; margin: 8px 0 0 0; }
+
+    .range-row { display: flex; align-items: center; gap: 14px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--accent1); }
+    .range-values { width: 140px; text-align: right; }
+    .range-values .f { font-weight: 700; }
+    .range-values .log { font-size: 12px; color: var(--muted); }
+
+    .btn-audio { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; border: 1px solid var(--border); padding: 8px 10px; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; }
+    .btn-audio:hover { background: var(--chip); }
+    .footer { color: var(--muted); font-size: 12px; }
+
+    .hstack { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .space-top { margin-top: 10px; }
+    .space-section { margin-top: 28px; }
+
+    /* Simple enter animation */
+    .fade-in { animation: fade .5s ease both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <!-- Ícones SVG reutilizáveis -->
+  <svg width="0" height="0" style="position:absolute;visibility:hidden">
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7-11-7z" fill="currentColor"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+    <symbol id="icon-headphones" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H4v-2a8 8 0 0 1 16 0v2h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z" fill="currentColor"/></symbol>
+  </svg>
+
+  <main class="container">
+    <header class="fade-in">
+      <h1>
+        As 4 Leis de Maxwell explicadas por <span class="gradient">uma antena Wi‑Fi</span>
+        <span class="hstack" style="font-weight:400; font-size: clamp(14px,2vw,18px); color: var(--muted)">
+          <svg width="18" height="18"><use href="#icon-headphones"></use></svg>
+          <button class="btn-audio audio-btn" aria-label="Ouvir explicação da página" data-tts="As quatro Leis de Maxwell podem ser entendidas observando uma antena de Wi‑Fi. A corrente alternada faz as cargas oscilarem na antena, criando campos elétricos e magnéticos variáveis que se propagam como onda eletromagnética. A Lei de Gauss para E relaciona o fluxo de E às cargas nas extremidades; a Lei de Gauss para B afirma que as linhas de B são sempre fechadas; a Lei de Faraday diz que a variação de B induz E circulante; e a correção de Maxwell na Lei de Ampère mostra que a variação de E gera B, permitindo a propagação.">
+            <svg width="16" height="16" class="icon"><use href="#icon-play"></use></svg>
+            <span>Ouvir explicação</span>
+          </button>
+        </span>
+      </h1>
+      <p class="muted">Um único fenômeno — a emissão de ondas pelo roteador — contém todas as ideias das Equações de Maxwell: linhas de <strong>E</strong> nascem de cargas, linhas de <strong>B</strong> são fechadas, campos variáveis se induzem mutuamente e o termo de Maxwell fecha o circuito no espaço.</p>
+    </header>
+
+    <!-- Painel interativo -->
+    <section class="space-section fade-in">
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>
+            Frequência da antena (arraste)
+            <button class="btn-audio audio-btn" aria-label="Ouvir sobre a frequência" data-tts="Ajuste o controle para mudar a frequência. O comprimento de onda, a meia onda e o limite aproximado do campo distante são atualizados abaixo.">
+              <svg width="16" height="16"><use href="#icon-play"></use></svg>
+              <span>Ouvir</span>
+            </button>
+          </h3>
+          <div class="range-row">
+            <input id="freqRange" type="range" min="5" max="10" step="0.01" value="9.7" aria-label="Controle de frequência em escala logaritmica" />
+            <div class="range-values">
+              <div class="f" id="freqLabel">5.01 GHz</div>
+              <div class="log" id="logLabel">log10 f = 9.70</div>
+            </div>
+          </div>
+          <div class="chips">
+            <div class="chip"><div class="k">Comprimento de onda (λ)</div><div class="v" id="lambdaOut">—</div></div>
+            <div class="chip"><div class="k">Meia‑onda (~1/2 λ)</div><div class="v" id="halfOut">—</div></div>
+            <div class="chip"><div class="k">Limite campo distante ~ λ/(2π)</div><div class="v" id="farOut">—</div></div>
+            <div class="chip"><div class="k">c (vácuo)</div><div class="v">299.792.458 m/s</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            Narrativa do fenômeno
+            <button class="btn-audio audio-btn" aria-label="Ouvir narrativa" data-tts="No roteador, a corrente alternada acelera elétrons nos condutores da antena. A ponta acumula carga que oscila no tempo, criando um campo elétrico variável. Essa variação gera um campo magnético em laços ao redor do condutor. Os dois campos se sustentam e viajam pelo ar como uma onda eletromagnética. No campo próximo, a energia vai e volta; no campo distante, a energia flui para longe levando informação, como o Wi‑Fi.">
+              <svg width="16" height="16"><use href="#icon-play"></use></svg>
+              <span>Ouvir</span>
+            </button>
+          </h3>
+          <p>Dentro do roteador, a corrente alternada acelera elétrons nos condutores da antena. A ponta da antena acumula carga que oscila no tempo, criando um <strong>campo elétrico</strong> variável que se estende para o espaço. Essa variação gera um <strong>campo magnético</strong> em laços ao redor do condutor. Os dois campos se sustentam e viajam pelo ar como uma <strong>onda eletromagnética</strong>.</p>
+          <p class="muted">No campo próximo (distâncias ≲ <span id="nearHint">—</span>), a energia troca entre antena e campo. No campo distante, a energia flui para longe em forma de onda.</p>
+        </div>
+
+        <div class="card">
+          <h3>
+            Equações (forma integral)
+            <button class="btn-audio audio-btn" aria-label="Ouvir equações" data-tts="As quatro equações em forma integral são: Gauss para o elétrico, o fluxo de E em uma superfície fechada é a carga interna sobre epsilon zero. Gauss para o magnético, o fluxo de B é sempre zero. Faraday, a integral de linha de E é menos a taxa de variação do fluxo magnético. E Ampère‑Maxwell, a integral de linha de B é mu zero vezes a corrente de condução mais mu zero epsilon zero vezes a taxa de variação do fluxo elétrico.">
+              <svg width="16" height="16"><use href="#icon-play"></use></svg>
+              <span>Ouvir</span>
+            </button>
+          </h3>
+          <div class="grid">
+            <div><span class="code">∮<sub>S</sub> E · dA = Q<sub>int</sub> / ε₀</span> — Lei de Gauss (E)</div>
+            <div><span class="code">∮<sub>S</sub> B · dA = 0</span> — Lei de Gauss (B)</div>
+            <div><span class="code">∮<sub>C</sub> E · dl = − dΦ<sub>B</sub>/dt</span> — Lei de Faraday</div>
+            <div><span class="code">∮<sub>C</sub> B · dl = μ₀ I<sub>cond</sub> + μ₀ ε₀ dΦ<sub>E</sub>/dt</span> — Lei de Ampère‑Maxwell</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- As quatro leis pelo mesmo experimento -->
+    <section class="space-section fade-in">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>
+            1) Gauss para E: cargas na ponta da antena
+            <button class="btn-audio audio-btn" aria-label="Ouvir Gauss E" data-tts="Envolva a ponta da antena com uma esfera imaginária. O fluxo de E que cruza essa superfície é proporcional à carga instantânea dentro da esfera, segundo a Lei de Gauss. Como as cargas oscilam, o campo elétrico nasce e termina nas extremidades ao longo do ciclo.">
+              <svg width="16" height="16"><use href="#icon-play"></use></svg>
+              <span>Ouvir</span>
+            </button>
+          </h3>
+          <p>À medida que a corrente alternada move elétrons, as extremidades da antena acumulam carga ± ao longo do ciclo. Se você envolver a ponta com uma esfera imaginária, o <em>fluxo</em> de <strong>E</strong> que atravessa a superfície é proporcional à carga instantânea dentro: <span class="code">∮ E·dA = Q<sub>int</sub>/ε₀</span>.</p>
+          <ul class="list">
+            <li>O campo elétrico <em>nasce</em> e <em>termina</em> em cargas — é aí que a onda começa.</li>
+            <li>Em alta frequência, a distribuição de carga oscila com a portadora.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>
+            2) Gauss para B: linhas fechadas, sem monopolos
+            <button class="btn-audio audio-btn" aria-label="Ouvir Gauss B" data-tts="O campo magnético ao redor do condutor forma anéis fechados. Se envolvermos qualquer volume com uma superfície fechada, o fluxo total de B é zero. Não existem fontes de B isoladas: não há monopolos magnéticos.">
+              <svg width="16" height="16"><use href="#icon-play"></use></svg>
+              <span>Ouvir</span>
+            </button>
+          </h3>
+          <p>O campo magnético ao redor do condutor forma <strong>anéis fechados</strong>. Se você envolver qualquer volume com uma superfície fechada, o fluxo total de <strong>B</strong> é zero: <span class="code">∮ B·dA = 0</span>. Não existem fontes ou sorvedouros de B (monopolos).</p>
+          <ul class="list">
+            <li>Visto de cima do fio, as linhas de B são círculos concêntricos.</li>
+            <li>Ao contrário de E, B não começa nem termina — sempre retorna por algum caminho.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>
+            3) Faraday: B variável cria E em laços
+            <button class="btn-audio audio-btn" aria-label="Ouvir Faraday" data-tts="Quando a corrente muda, o campo magnético ao redor do condutor também muda. Essa variação do fluxo magnético através de qualquer laço no espaço cria um campo elétrico que circula. No campo distante, esses campos elétricos circulantes não precisam de fio: viajam no espaço livre.">
+              <svg width="16" height="16"><use href="#icon-play"></use></svg>
+              <span>Ouvir</span>
+            </button>
+          </h3>
+          <p>Quando a corrente muda, o <strong>B</strong> ao redor do condutor também muda. Essa variação do <em>fluxo magnético</em> através de qualquer laço cria um <strong>campo elétrico</strong> que circula: <span class="code">∮ E·dl = − dΦ<sub>B</sub>/dt</span>.</p>
+          <ul class="list">
+            <li>No campo distante, os campos elétricos circulantes não precisam de fio: viajam no espaço livre.</li>
+            <li>É o mesmo princípio de transformadores e carregadores indutivos.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>
+            4) Ampère‑Maxwell: E variável cria B e fecha o circuito
+            <button class="btn-audio audio-btn" aria-label="Ouvir Ampère‑Maxwell" data-tts="A corrente no fio gera B ao seu redor. Entre partes da antena e no espaço, onde não há corrente de condução, o campo elétrico variável fornece o termo de Maxwell para manter B contínuo. Esse termo explica como a onda se fecha no espaço e consegue se propagar como luz, rádio ou Wi‑Fi.">
+              <svg width="16" height="16"><use href="#icon-play"></use></svg>
+              <span>Ouvir</span>
+            </button>
+          </h3>
+          <p>A corrente no fio gera <strong>B</strong> ao seu redor (termo de Ampère). Mas entre partes da antena (ou entre placas de um capacitor), onde não há corrente de condução, o <strong>campo elétrico variável</strong> fornece o termo de Maxwell para manter <strong>B</strong> contínuo: <span class="code">∮ B·dl = μ₀ I<sub>cond</sub> + μ₀ ε₀ dΦ<sub>E</sub>/dt</span>.</p>
+          <ul class="list">
+            <li>Esse termo explica como a onda “se fecha” no espaço e consegue se propagar.</li>
+            <li>Sem ele, não haveria solução de onda eletromagnética viajante.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-section fade-in">
+      <div class="card">
+        <h3>
+          Como o Wi‑Fi sai da antena (resumo em 4 passos)
+          <button class="btn-audio audio-btn" aria-label="Ouvir resumo" data-tts="Resumo: um, cargas oscilam na antena e geram o campo elétrico nas extremidades. Dois, a corrente cria o campo magnético em anéis fechados. Três, a variação de B induz E circulante. Quatro, a variação de E e a corrente sustentam B, permitindo a propagação da onda eletromagnética.">
+            <svg width="16" height="16"><use href="#icon-play"></use></svg>
+            <span>Ouvir</span>
+          </button>
+        </h3>
+        <ol class="list">
+          <li><strong>Cargas</strong> oscilam na antena → <strong>E</strong> nasce/termina nas extremidades (Gauss‑E).</li>
+          <li>A corrente cria <strong>B</strong> em anéis fechados (Gauss‑B).</li>
+          <li>Variação de <strong>B</strong> induz <strong>E</strong> circulante (Faraday).</li>
+          <li>Variação de <strong>E</strong> + corrente sustentam <strong>B</strong> (Ampère‑Maxwell) → a <strong>onda EM</strong> se propaga.</li>
+        </ol>
+        <p class="muted">Resultado: uma onda com velocidade ≈ c e λ dependente da frequência, levando dados do roteador até o celular.</p>
+      </div>
+    </section>
+
+    <section class="space-section fade-in footer">
+      <p><strong>Como usar áudios próprios:</strong> em qualquer botão, troque <code>data-tts="..."</code> por <code>data-audio-src="/caminho/arquivo.mp3"</code>. Ex.: <code>&lt;button class="audio-btn" data-audio-src="/audios/gauss-e.mp3"&gt;</code>.</p>
+      <p>Sem arquivos, o site usa a síntese de voz do navegador (quando disponível) em PT‑BR. Compatível com navegadores modernos.</p>
+    </section>
+  </main>
+
+  <script>
+    // Constantes e utilidades
+    const C = 299792458; // m/s
+    const $ = (sel) => document.querySelector(sel);
+
+    function formatHz(f) {
+      if (f >= 1e9) return (f/1e9).toFixed(2) + ' GHz';
+      if (f >= 1e6) return (f/1e6).toFixed(2) + ' MHz';
+      if (f >= 1e3) return (f/1e3).toFixed(2) + ' kHz';
+      return f.toFixed(0) + ' Hz';
+    }
+    function formatMeters(x) {
+      const abs = Math.abs(x);
+      if (abs >= 1) return x.toFixed(2) + ' m';
+      if (abs >= 1e-3) return (x*1e3).toFixed(2) + ' mm';
+      if (abs >= 1e-6) return (x*1e6).toFixed(2) + ' µm';
+      if (abs >= 1e-9) return (x*1e9).toFixed(2) + ' nm';
+      return x + ' m';
+    }
+
+    function updateFreqUI() {
+      const logF = parseFloat($('#freqRange').value);
+      const f = Math.pow(10, logF);
+      const lambda = C / f;
+      const half = lambda / 2;
+      const rFar = lambda / (2*Math.PI);
+      $('#freqLabel').textContent = formatHz(f);
+      $('#logLabel').textContent = 'log10 f = ' + logF.toFixed(2);
+      $('#lambdaOut').textContent = formatMeters(lambda);
+      $('#halfOut').textContent = formatMeters(half);
+      $('#farOut').textContent = formatMeters(rFar);
+      $('#nearHint').textContent = formatMeters(rFar);
+    }
+
+    // Áudio: TTS e arquivo
+    const AudioState = { currentAudio: null, currentBtn: null, currentUtter: null };
+
+    function pickVoicePT() {
+      const voices = window.speechSynthesis.getVoices();
+      const ptBR = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt-br'));
+      const pt = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+      return ptBR || pt || voices[0] || null;
+    }
+
+    function resetBtn(btn) {
+      if (!btn) return;
+      const use = btn.querySelector('use');
+      if (use) use.setAttribute('href', '#icon-play');
+      btn.setAttribute('aria-pressed', 'false');
+    }
+
+    function setPlaying(btn) {
+      const use = btn.querySelector('use');
+      if (use) use.setAttribute('href', '#icon-pause');
+      btn.setAttribute('aria-pressed', 'true');
+    }
+
+    function stopAll() {
+      if (AudioState.currentAudio) {
+        AudioState.currentAudio.pause();
+        AudioState.currentAudio.currentTime = 0;
+        AudioState.currentAudio = null;
+      }
+      if (AudioState.currentUtter) {
+        window.speechSynthesis.cancel();
+        AudioState.currentUtter = null;
+      }
+      resetBtn(AudioState.currentBtn);
+      AudioState.currentBtn = null;
+    }
+
+    function handleAudioClick(e) {
+      const btn = e.currentTarget;
+      const src = btn.getAttribute('data-audio-src');
+      const tts = btn.getAttribute('data-tts');
+
+      // Toggle se já é o atual
+      if (AudioState.currentBtn === btn) {
+        stopAll();
+        return;
+      }
+
+      // Para qualquer outro
+      stopAll();
+
+      if (src) {
+        const a = new Audio(src);
+        AudioState.currentAudio = a;
+        AudioState.currentBtn = btn;
+        setPlaying(btn);
+        a.addEventListener('ended', () => { stopAll(); });
+        a.play().catch(() => { resetBtn(btn); });
+        return;
+      }
+
+      if ('speechSynthesis' in window && tts) {
+        const utter = new SpeechSynthesisUtterance(tts);
+        const v = pickVoicePT();
+        if (v) utter.voice = v;
+        utter.rate = 1.0; utter.pitch = 1.0;
+        utter.onend = () => { stopAll(); };
+        AudioState.currentUtter = utter;
+        AudioState.currentBtn = btn;
+        setPlaying(btn);
+        window.speechSynthesis.speak(utter);
+        return;
+      }
+
+      // Fallback simples
+      alert('Seu navegador não suporta síntese de voz. Para usar áudio, forneça um arquivo com data-audio-src.');
+    }
+
+    function initAudioButtons() {
+      document.querySelectorAll('.audio-btn').forEach(btn => btn.addEventListener('click', handleAudioClick));
+      // Em alguns browsers, as vozes demoram a carregar
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {};
+      }
+    }
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', () => {
+      updateFreqUI();
+      $('#freqRange').addEventListener('input', updateFreqUI);
+      initAudioButtons();
+    });
+  </script>
+</body>
+</html>
